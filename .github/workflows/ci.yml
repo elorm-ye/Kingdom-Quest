@@ -35,7 +35,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -70,7 +70,20 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ github.ref == 'refs/heads/main' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
           ANDROID_KEY_ALIAS: ${{ github.ref == 'refs/heads/main' && secrets.ANDROID_KEY_ALIAS || '' }}
           ANDROID_KEY_PASSWORD: ${{ github.ref == 'refs/heads/main' && secrets.ANDROID_KEY_PASSWORD || '' }}
-        run: flutter build apk --release --build-number="$GITHUB_RUN_NUMBER"
+        shell: bash
+        run: |
+          flutter config --jdk-dir "$JAVA_HOME"
+          # A Maven 429 is transient. Give the service time to recover,
+          # but fail normally for compilation or other errors.
+          if flutter build apk --release --build-number="$GITHUB_RUN_NUMBER" 2>&1 | tee "$RUNNER_TEMP/android-build.log"; then
+            exit 0
+          fi
+          if ! grep -Eqi 'status code 429|Too Many Requests' "$RUNNER_TEMP/android-build.log"; then
+            exit 1
+          fi
+          echo "Dependency server rate limited the build; retrying once in 90 seconds."
+          sleep 90
+          flutter build apk --release --build-number="$GITHUB_RUN_NUMBER"
 
       - name: Prepare downloadable APK and checksum
         shell: bash
