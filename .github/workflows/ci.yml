@@ -1,69 +1,151 @@
 name: CI
 
 on:
-  push:
-    branches: [main, develop]
   pull_request:
     branches: [main, develop]
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   analyze-and-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: 3.x
-          cache: true
-
-      - name: Flutter doctor (diagnostics)
-        run: flutter doctor -v || true
-
-      - name: Get dependencies
-        run: flutter pub get
-
-      - name: Analyze
-        run: flutter analyze --no-fatal-infos
-
-      - name: Run tests
-        run: flutter test
+          flutter-version: '3.50.4'
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
 
   build-android:
     runs-on: ubuntu-latest
     needs: analyze-and-test
+    timeout-minutes: 35
+    outputs:
+      owner_signed: ${{ steps.signing.outputs.owner_signed }}
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up Java
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '17'
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: 3.x
-          cache: true
+          flutter-version: '3.50.4'
+      - run: flutter pub get
 
-      - name: Flutter doctor (diagnostics)
-        run: flutter doctor -v || true
-
-      - name: Get dependencies
-        run: flutter pub get
-
-      - name: Accept Android SDK licenses
-        run: echo y | flutter doctor --android-licenses || true
-
-      - name: Build Android APK (debug)
+      - name: Prepare optional private release signing
+        id: signing
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
-          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        shell: bash
         run: |
-          flutter build apk --debug \
-            --dart-define="SUPABASE_URL=$SUPABASE_URL" \
-            --dart-define="SUPABASE_PUBLISHABLE_KEY=$SUPABASE_PUBLISHABLE_KEY"
+          if [[ -z "$KEYSTORE_BASE64" && -z "$ANDROID_KEYSTORE_PASSWORD" && -z "$ANDROID_KEY_ALIAS" && -z "$ANDROID_KEY_PASSWORD" ]]; then
+            echo "owner_signed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ -z "$KEYSTORE_BASE64" || -z "$ANDROID_KEYSTORE_PASSWORD" || -z "$ANDROID_KEY_ALIAS" || -z "$ANDROID_KEY_PASSWORD" ]]; then
+            echo "::error::All four Android signing secrets must be configured together."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/android-release.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/android-release.jks" >> "$GITHUB_ENV"
+          echo "owner_signed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build Android APK
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ github.ref == 'refs/heads/main' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
+          ANDROID_KEY_ALIAS: ${{ github.ref == 'refs/heads/main' && secrets.ANDROID_KEY_ALIAS || '' }}
+          ANDROID_KEY_PASSWORD: ${{ github.ref == 'refs/heads/main' && secrets.ANDROID_KEY_PASSWORD || '' }}
+        run: flutter build apk --release --build-number="$GITHUB_RUN_NUMBER"
+
+      - name: Prepare downloadable APK and checksum
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk dist/kingdom-quest.apk
+          version="$(awk '/^version:/ {split($2, v, "+"); print v[1]}' pubspec.yaml)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          printf '%s\n' "$version" > dist/version.txt
+          cd dist
+          sha256sum kingdom-quest.apk > kingdom-quest.apk.sha256
+          apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          test -n "$apksigner"
+          "$apksigner" verify --verbose kingdom-quest.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kingdom-quest-android
+          path: dist/
+          if-no-files-found: error
+
+      - name: Remove temporary signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/android-release.jks"
+
+  publish-android:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    needs: build-android
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: android-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: kingdom-quest-android
+          path: dist
+
+      - name: Publish the Android APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OWNER_SIGNED: ${{ needs.build-android.outputs.owner_signed }}
+        shell: bash
+        run: |
+          # Publish the initial preview automatically. Later debug-signed
+          # previews are published only by explicit workflow_dispatch.
+          # Once owner signing is configured, every successful main build
+          # can become the latest release.
+          latest="$(gh release list --limit 1 --json tagName --jq '.[0].tagName // ""')"
+          if [[ "$OWNER_SIGNED" != "true" && -n "$latest" && "$GITHUB_EVENT_NAME" != "workflow_dispatch" ]]; then
+            echo "A preview already exists; use Run workflow to publish a new preview."
+            exit 0
+          fi
+          version="$(cat dist/version.txt)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="android-$version-preview.$GITHUB_RUN_NUMBER"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release already exists; leaving its APK unchanged."
+            exit 0
+          fi
+          cd dist
+          sha256sum --check kingdom-quest.apk.sha256
+          if [[ "$OWNER_SIGNED" == "true" ]]; then
+            signing="Signed with the repository owner's Android release key."
+          else
+            signing="Test APK signed with a temporary debug key. Upgrading over a differently signed install may require uninstalling it first; preserve your data before uninstalling."
+          fi
+          printf '%s\n\n%s\n\n%s\n' \
+            "An offline demo preview with sample member and administrator data. No live Supabase credentials are embedded." \
+            "$signing" \
+            "Download kingdom-quest.apk to your Android phone. The accompanying .sha256 file verifies the download. Source commit: $GITHUB_SHA." > notes.md
+          gh release create "$tag" kingdom-quest.apk kingdom-quest.apk.sha256 \
+            --target "$GITHUB_SHA" --title "Kingdom Quest • Android Preview ($GITHUB_RUN_NUMBER)" \
+            --notes-file notes.md --latest
