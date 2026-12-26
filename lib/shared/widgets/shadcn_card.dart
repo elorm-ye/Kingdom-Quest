@@ -71,6 +71,7 @@ class ShadcnCardHeader extends StatelessWidget {
           title!,
           const SizedBox(height: AppSpacing.xs),
         ],
+        // ignore: use_null_aware_elements
         if (description != null) description!,
       ],
     );

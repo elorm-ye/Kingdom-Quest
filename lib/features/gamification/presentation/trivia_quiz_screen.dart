@@ -397,6 +397,7 @@ class _TriviaQuizScreenState extends ConsumerState<TriviaQuizScreen> {
                             ),
                           ),
                         ),
+                        // ignore: use_null_aware_elements
                         if (trailingIcon != null) trailingIcon,
                       ],
                     ),
