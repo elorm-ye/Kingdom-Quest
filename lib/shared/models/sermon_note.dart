@@ -27,3 +27,4 @@ class SermonNote {
     required this.createdAt,
   });
 }
+

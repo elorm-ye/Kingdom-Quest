@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import '../../../core/providers/feature_providers.dart';
+import 'package:kingdom_quest/core/providers/features/feature_providers_barrel.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../shared/models/testimony.dart';
@@ -231,7 +231,7 @@ class _TestimonyWallScreenState extends ConsumerState<TestimonyWallScreen> {
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
                 itemCount: _categories.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (ctx, idx) {
                   final cat = _categories[idx];
                   final isSelected = (_selectedCategory == null && cat == 'All') ||
@@ -291,7 +291,7 @@ class _TestimonyWallScreenState extends ConsumerState<TestimonyWallScreen> {
                         80,
                       ),
                       itemCount: filtered.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 14),
+                      separatorBuilder: (_, _) => const SizedBox(height: 14),
                       itemBuilder: (ctx, idx) {
                         final testimony = filtered[idx];
                         return _buildTestimonyCard(context, theme, testimony);
@@ -467,3 +467,4 @@ class _TestimonyWallScreenState extends ConsumerState<TestimonyWallScreen> {
     );
   }
 }
+

@@ -87,3 +87,4 @@ class Testimony {
     userReactions: (json['userReactions'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? const [],
   );
 }
+

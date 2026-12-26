@@ -3,9 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/providers/feature_providers.dart';
+import 'package:kingdom_quest/core/providers/features/feature_providers_barrel.dart';
 import '../../../shared/models/prayer_request.dart';
 import '../../../shared/widgets/app_pop_scope.dart';
+import '../../../shared/widgets/kq_refreshable_list.dart';
 
 class PrayerRequestsScreen extends ConsumerStatefulWidget {
   const PrayerRequestsScreen({super.key});
@@ -116,17 +117,22 @@ class _PrayerRequestsScreenState extends ConsumerState<PrayerRequestsScreen> {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          Expanded(
-            child: asyncRequests.isLoading && allRequests.isEmpty
-                ? const Center(child: CircularProgressIndicator())
-                : RefreshIndicator(
-                    onRefresh: () => ref.read(prayerRequestsNotifierProvider.notifier).refresh(),
-                    child: ListView.builder(
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-                      itemCount: requests.length,
-                      itemBuilder: (context, i) => _requestCard(requests[i], theme),
-                    ),
-                  ),
+          const OfflineBanner(),
+          const SizedBox(height: AppSpacing.sm),
+          KQRefreshableList(
+            onRefresh: () => ref.read(prayerRequestsNotifierProvider.notifier).refresh(),
+            isLoading: asyncRequests.isLoading && allRequests.isEmpty,
+            isEmpty: requests.isEmpty && !asyncRequests.isLoading,
+            emptyTitle: 'No prayer requests yet',
+            emptySubtitle: 'Be the first to share a prayer request with your church family.',
+            emptyIcon: Icons.favorite_outline,
+            onEmptyAction: () => context.push('/submit-prayer'),
+            emptyActionLabel: 'Submit a Prayer Request',
+            child: ListView.builder(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+              itemCount: requests.length,
+              itemBuilder: (context, i) => _requestCard(requests[i], theme),
+            ),
           ),
         ],
       ),
@@ -289,3 +295,4 @@ class _PrayerRequestsScreenState extends ConsumerState<PrayerRequestsScreen> {
     );
   }
 }
+

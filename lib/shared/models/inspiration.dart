@@ -67,3 +67,4 @@ class InspirationComment {
     required this.createdAt,
   });
 }
+

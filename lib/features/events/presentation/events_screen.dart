@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/providers/feature_providers.dart';
+import 'package:kingdom_quest/core/providers/features/feature_providers_barrel.dart';
 import 'widgets/event_details_sheet.dart';
 
 /// Events & Announcements screen — tabbed layout.
@@ -94,7 +94,7 @@ class _EventsScreenState extends ConsumerState<EventsScreen>
     final colorScheme = theme.colorScheme;
     
     final asyncEvents = ref.watch(eventsNotifierProvider);
-    final _events = asyncEvents.value ?? [];
+    final events = asyncEvents.value ?? [];
     final asyncAnnouncements = ref.watch(announcementsNotifierProvider);
     final announcements = asyncAnnouncements.value ?? [];
 
@@ -130,9 +130,9 @@ class _EventsScreenState extends ConsumerState<EventsScreen>
             // ── EVENTS TAB ──
             ListView.builder(
               padding: const EdgeInsets.all(AppSpacing.lg),
-              itemCount: _events.length,
+              itemCount: events.length,
               itemBuilder: (ctx, i) {
-                final e = _events[i];
+                final e = events[i];
                 final days = e.startTime.difference(DateTime.now()).inDays;
                 return Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -393,3 +393,4 @@ class _EventsScreenState extends ConsumerState<EventsScreen>
     );
   }
 }
+

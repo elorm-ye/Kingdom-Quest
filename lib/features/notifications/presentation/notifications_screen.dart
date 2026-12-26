@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/providers/feature_providers.dart';
+import 'package:kingdom_quest/core/providers/features/feature_providers_barrel.dart';
 import '../../../shared/widgets/app_pop_scope.dart';
 
 /// Notification center screen — grouped by read/unread.
@@ -70,8 +70,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final colorScheme = theme.colorScheme;
     
     final asyncNotifications = ref.watch(notificationsStreamProvider);
-    final _notifications = asyncNotifications.value ?? [];
-    final unreadCount = _notifications.where((n) => !n.isRead).length;
+    final notifications = asyncNotifications.value ?? [];
+    final unreadCount = notifications.where((n) => !n.isRead).length;
 
     return AppPopScope(
       fallbackRoute: '/home',
@@ -93,7 +93,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             ),
         ],
       ),
-      body: _notifications.isEmpty
+      body: notifications.isEmpty
           ? Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -115,9 +115,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             )
           : ListView.builder(
               padding: const EdgeInsets.all(AppSpacing.lg),
-              itemCount: _notifications.length,
+              itemCount: notifications.length,
               itemBuilder: (ctx, i) {
-                final n = _notifications[i];
+                final n = notifications[i];
                 final typeColor = _colorForType(n.type, colorScheme.primary);
 
                 return Padding(
@@ -211,3 +211,4 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     );
   }
 }
+

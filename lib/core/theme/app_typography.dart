@@ -201,3 +201,4 @@ class AppTypography {
     labelSmall: caption.copyWith(color: AppColors.pinkTextMutedDark),
   );
 }
+

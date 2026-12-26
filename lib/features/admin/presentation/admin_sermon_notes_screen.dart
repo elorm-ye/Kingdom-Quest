@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/providers/feature_providers.dart';
+import 'package:kingdom_quest/core/providers/features/feature_providers_barrel.dart';
 import '../../../shared/widgets/app_pop_scope.dart';
 
 /// Admin screen for publishing, editing, and deleting sermon notes.
@@ -46,7 +46,9 @@ class _AdminSermonNotesScreenState extends ConsumerState<AdminSermonNotesScreen>
     if (_titleController.text.trim().isEmpty ||
         _preacherController.text.trim().isEmpty ||
         _scriptureController.text.trim().isEmpty ||
-        _contentController.text.trim().isEmpty) return;
+        _contentController.text.trim().isEmpty) {
+      return;
+    }
     setState(() => _isPublishing = true);
     try {
       await ref.read(sermonNotesNotifierProvider.notifier).publish(
@@ -408,3 +410,4 @@ class _AdminSermonNotesScreenState extends ConsumerState<AdminSermonNotesScreen>
   );
 }
 }
+

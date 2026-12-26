@@ -84,3 +84,4 @@ class PushNotificationService {
     await _fcm.deleteToken();
   }
 }
+

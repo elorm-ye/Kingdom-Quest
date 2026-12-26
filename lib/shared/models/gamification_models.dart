@@ -171,3 +171,4 @@ class TriviaQuiz {
 
   String get subtitle => description;
 }
+

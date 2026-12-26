@@ -1,3 +1,4 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -49,7 +50,7 @@ final currentSupabaseUserProvider = Provider<User?>((ref) {
   return authAsync.when(
     data: (state) => state.session?.user,
     loading: () => Supabase.instance.client.auth.currentUser,
-    error: (_, __) => null,
+    error: (_, _) => null,
   );
 });
 
@@ -105,7 +106,7 @@ class AuthNotifier extends Notifier<AsyncValue<void>> {
     } on AuthException catch (e, st) {
       state = AsyncValue.error(e.message, st);
       return false;
-    } catch (e, st) {
+    } catch (_) {
       // Backend unavailable / connection error fallback to demo mode
       final isAdmin = email.toLowerCase().contains('admin');
       ref.read(demoUserModelProvider.notifier).set(
@@ -145,7 +146,7 @@ class AuthNotifier extends Notifier<AsyncValue<void>> {
     } on AuthException catch (e, st) {
       state = AsyncValue.error(e.message, st);
       return false;
-    } catch (e, st) {
+    } catch (_) {
       // Backend unavailable fallback to demo mode
       ref.read(demoUserModelProvider.notifier).set(
         UserModel(
@@ -172,7 +173,7 @@ class AuthNotifier extends Notifier<AsyncValue<void>> {
       ref.read(demoUserModelProvider.notifier).set(null);
       await _auth.signOut();
       state = const AsyncValue.data(null);
-    } catch (e, st) {
+    } catch (_) {
       ref.read(demoUserModelProvider.notifier).set(null);
       state = const AsyncValue.data(null);
     }
@@ -185,7 +186,7 @@ class AuthNotifier extends Notifier<AsyncValue<void>> {
       state = const AsyncValue.data(null);
     } on AuthException catch (e, st) {
       state = AsyncValue.error(e.message, st);
-    } catch (e, st) {
+    } catch (_) {
       state = const AsyncValue.data(null);
     }
   }
@@ -202,21 +203,19 @@ final authNotifierProvider = NotifierProvider<AuthNotifier, AsyncValue<void>>(
 // THEME
 // ─────────────────────────────────────────────────────────────────────────────
 
-final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(() {
+final themeModeProvider =
+    AsyncNotifierProvider<ThemeModeNotifier, ThemeMode>(() {
   return ThemeModeNotifier();
 });
 
-class ThemeModeNotifier extends Notifier<ThemeMode> {
+class ThemeModeNotifier extends AsyncNotifier<ThemeMode> {
   @override
-  ThemeMode build() {
-    _loadTheme();
-    return ThemeMode.light;
-  }
+  Future<ThemeMode> build() async => _loadTheme();
 
-  Future<void> _loadTheme() async {
+  Future<ThemeMode> _loadTheme() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getString('themeMode') ?? 'light';
-    state = saved == 'dark'
+    return saved == 'dark'
         ? ThemeMode.dark
         : saved == 'system'
         ? ThemeMode.system
@@ -224,11 +223,11 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
   }
 
   Future<void> toggle() async {
-    await setTheme(state == ThemeMode.light ? ThemeMode.dark : ThemeMode.light);
+    await setTheme(state.value == ThemeMode.light ? ThemeMode.dark : ThemeMode.light);
   }
 
   Future<void> setTheme(ThemeMode mode) async {
-    state = mode;
+    state = AsyncValue.data(mode);
     final prefs = await SharedPreferences.getInstance();
     final key = mode == ThemeMode.dark
         ? 'dark'
@@ -238,40 +237,38 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
     await prefs.setString('themeMode', key);
   }
 
-  bool get isDark => state == ThemeMode.dark;
+  bool get isDark => state.value == ThemeMode.dark;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
 // COLOR THEME (Terracotta, Pink, Green, Blue, Purple, Amber)
 // ─────────────────────────────────────────────────────────────────────────────
 
-final colorThemeProvider = NotifierProvider<ColorThemeNotifier, ColorThemeName>(() {
+final colorThemeProvider =
+    AsyncNotifierProvider<ColorThemeNotifier, ColorThemeName>(() {
   return ColorThemeNotifier();
 });
 
-class ColorThemeNotifier extends Notifier<ColorThemeName> {
+class ColorThemeNotifier extends AsyncNotifier<ColorThemeName> {
   @override
-  ColorThemeName build() {
-    _loadColorTheme();
-    return ColorThemeName.defaultTheme;
-  }
+  Future<ColorThemeName> build() async => _loadColorTheme();
 
-  Future<void> _loadColorTheme() async {
+  Future<ColorThemeName> _loadColorTheme() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getString('colorTheme') ?? 'defaultTheme';
-    state = ColorThemeName.values.firstWhere(
+    return ColorThemeName.values.firstWhere(
       (e) => e.name == saved,
-      orElse: () => saved == 'default' ? ColorThemeName.defaultTheme : ColorThemeName.defaultTheme,
+      orElse: () => ColorThemeName.defaultTheme,
     );
   }
 
   Future<void> setColorTheme(ColorThemeName theme) async {
-    state = theme;
+    state = AsyncValue.data(theme);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('colorTheme', theme.name);
   }
 
-  bool get isPink => state == ColorThemeName.pink;
+  bool get isPink => state.value == ColorThemeName.pink;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -287,3 +284,15 @@ class _IntNotifier extends Notifier<int> {
   int build() => 0;
   void set(int v) => state = v;
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CONNECTIVITY
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Stream of connectivity status. Emits true when online, false when offline.
+final isOnlineProvider = StreamProvider<bool>((ref) {
+  return Connectivity().onConnectivityChanged.map((results) {
+    return !results.contains(ConnectivityResult.none);
+  });
+});
+

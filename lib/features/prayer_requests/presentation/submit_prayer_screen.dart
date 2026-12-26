@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/providers/app_providers.dart';
-import '../../../core/providers/feature_providers.dart';
+import 'package:kingdom_quest/core/providers/features/feature_providers_barrel.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../shared/models/prayer_request.dart';
 import '../../../shared/widgets/app_pop_scope.dart';
@@ -235,3 +235,4 @@ class _SubmitPrayerScreenState extends ConsumerState<SubmitPrayerScreen> {
     ),
   );
 }
+

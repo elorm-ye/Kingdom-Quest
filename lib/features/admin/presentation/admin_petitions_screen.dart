@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../shared/models/models.dart';
-import '../../../core/providers/feature_providers.dart';
+import 'package:kingdom_quest/core/providers/features/feature_providers_barrel.dart';
 
 /// Admin petitions screen — update status, view details.
 class AdminPetitionsScreen extends ConsumerWidget {
@@ -174,3 +174,4 @@ class AdminPetitionsScreen extends ConsumerWidget {
     );
   }
 }
+

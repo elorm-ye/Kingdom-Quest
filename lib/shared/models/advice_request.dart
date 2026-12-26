@@ -57,3 +57,4 @@ class AdviceResponse {
     required this.createdAt,
   });
 }
+

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/providers/feature_providers.dart';
+import 'package:kingdom_quest/core/providers/features/feature_providers_barrel.dart';
 import '../../../shared/widgets/app_pop_scope.dart';
 
 /// Admin inspiration publisher — create and publish daily inspiration posts.
@@ -58,7 +58,9 @@ class _AdminInspirationScreenState extends ConsumerState<AdminInspirationScreen>
 
   Future<void> _publish() async {
     if (_titleController.text.trim().isEmpty ||
-        _contentController.text.trim().isEmpty) return;
+        _contentController.text.trim().isEmpty) {
+      return;
+    }
     setState(() => _isPublishing = true);
     try {
       await ref.read(inspirationsNotifierProvider.notifier).publish(
@@ -363,3 +365,4 @@ class _AdminInspirationScreenState extends ConsumerState<AdminInspirationScreen>
   );
 }
 }
+

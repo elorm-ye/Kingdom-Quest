@@ -99,3 +99,4 @@ class ReadingPlan {
   double get progressPercentage =>
       durationDays == 0 ? 0.0 : (completedDays / durationDays).clamp(0.0, 1.0);
 }
+

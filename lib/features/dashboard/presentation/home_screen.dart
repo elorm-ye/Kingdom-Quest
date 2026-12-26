@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/providers/feature_providers.dart';
+import 'package:kingdom_quest/core/providers/features/feature_providers_barrel.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../shared/models/models.dart';
 import '../../events/presentation/widgets/event_details_sheet.dart';
@@ -417,7 +417,7 @@ class HomeScreen extends ConsumerWidget {
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: features.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: (ctx, idx) {
               final f = features[idx];
               return InkWell(
@@ -840,3 +840,4 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 }
+

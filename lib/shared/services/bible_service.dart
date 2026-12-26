@@ -593,3 +593,4 @@ class BibleService {
     await prefs.setString('$_planProgressPrefix$planId', jsonEncode(current));
   }
 }
+

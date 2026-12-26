@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../shared/models/models.dart';
-import '../../../core/providers/feature_providers.dart';
+import 'package:kingdom_quest/core/providers/features/feature_providers_barrel.dart';
 
 /// Admin user management — view members, assign roles.
 class AdminUsersScreen extends ConsumerStatefulWidget {
@@ -252,3 +252,4 @@ class _StatChip extends StatelessWidget {
     );
   }
 }
+

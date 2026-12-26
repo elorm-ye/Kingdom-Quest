@@ -66,3 +66,4 @@ class PersonalNote {
     colorIndex: json['colorIndex'] as int? ?? 0,
   );
 }
+

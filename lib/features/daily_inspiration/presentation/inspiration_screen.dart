@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/providers/feature_providers.dart';
+import 'package:kingdom_quest/core/providers/features/feature_providers_barrel.dart';
+import '../../../shared/widgets/kq_refreshable_list.dart';
 
 class InspirationScreen extends ConsumerWidget {
   const InspirationScreen({super.key});
@@ -19,10 +20,19 @@ class InspirationScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Daily Inspiration'),
       ),
-      body: asyncPosts.isLoading && posts.isEmpty
-          ? const Center(child: CircularProgressIndicator())
-          : RefreshIndicator(
+      body: Column(
+        children: [
+          const OfflineBanner(),
+          const SizedBox(height: AppSpacing.sm),
+          Expanded(
+            child: KQRefreshableList(
               onRefresh: () => ref.read(inspirationsNotifierProvider.notifier).refresh(),
+              isLoading: asyncPosts.isLoading && posts.isEmpty,
+              isEmpty: posts.isEmpty && !asyncPosts.isLoading,
+              emptyTitle: 'No inspiration yet',
+              emptySubtitle:
+                  'Check back soon for daily devotionals and encouragement.',
+              emptyIcon: Icons.auto_stories_outlined,
               child: ListView.builder(
                 padding: const EdgeInsets.all(AppSpacing.xl),
                 itemCount: posts.length,
@@ -137,6 +147,9 @@ class InspirationScreen extends ConsumerWidget {
                 },
               ),
             ),
+          ),
+        ],
+      ),
     );
   }
 

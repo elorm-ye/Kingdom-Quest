@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/providers/app_providers.dart';
-import '../../../core/providers/feature_providers.dart';
+import 'package:kingdom_quest/core/providers/features/feature_providers_barrel.dart';
 import '../../../shared/models/event.dart';
 import '../../../shared/services/mock_data_service.dart';
 import '../../../shared/widgets/app_pop_scope.dart';
@@ -29,8 +29,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
     final colorScheme = theme.colorScheme;
-    final themeMode = ref.watch(themeModeProvider);
-    final currentColorTheme = ref.watch(colorThemeProvider);
+    final themeMode = ref.watch(themeModeProvider).value ?? ThemeMode.light;
+    final currentColorTheme = ref.watch(colorThemeProvider).value ?? ColorThemeName.defaultTheme;
 
     Widget sectionHeader(String title) => Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -394,7 +394,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   );
                 },
                 loading: () => const SizedBox.shrink(),
-                error: (_, __) => const SizedBox.shrink(),
+                error: (_, _) => const SizedBox.shrink(),
               );
             },
           ),
@@ -947,3 +947,4 @@ class _ThemeOptionTile extends StatelessWidget {
     );
   }
 }
+

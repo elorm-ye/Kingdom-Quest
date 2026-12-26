@@ -114,3 +114,4 @@ class AppNotification {
     required this.createdAt,
   });
 }
+

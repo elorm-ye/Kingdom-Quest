@@ -1,5 +1,6 @@
 /// Kingdom Quest Design System — Spacing & Sizing
 /// Strict 4px base grid. All values are multiples of 4.
+library;
 
 class AppSpacing {
   AppSpacing._();
@@ -40,3 +41,4 @@ class AppSpacing {
   static const double bottomNavHeight = 68.0;
   static const double cardMinHeight = 80.0;
 }
+

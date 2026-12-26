@@ -7,6 +7,7 @@
 library;
 
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/models/models.dart';
 import '../../../core/providers/app_providers.dart';
@@ -24,7 +25,8 @@ final prayerRequestsProvider = FutureProvider<List<PrayerRequest>>((ref) async {
     return await ref
         .read(dataServiceProvider)
         .fetchPrayerRequests(churchId: profile?.churchId);
-  } catch (_) {
+  } catch (e) {
+    debugPrint('PrayerRequestsProvider.fetch: $e');
     return MockDataService.prayerRequests;
   }
 });
@@ -43,7 +45,8 @@ class PrayerRequestsNotifier extends Notifier<AsyncValue<List<PrayerRequest>>> {
           .read(dataServiceProvider)
           .fetchPrayerRequests(churchId: profile?.churchId);
       state = AsyncValue.data(items);
-    } catch (_, __) {
+    } catch (e) {
+      debugPrint('PrayerRequestsNotifier._reload: $e');
       state = AsyncValue.data(MockDataService.prayerRequests);
     }
   }
@@ -85,7 +88,9 @@ class PrayerRequestsNotifier extends Notifier<AsyncValue<List<PrayerRequest>>> {
             displayName: displayName,
             churchId: profile?.churchId,
           );
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('PrayerRequestsNotifier.submit: $e');
+    }
     await _reload();
   }
 
@@ -133,7 +138,8 @@ class PetitionsNotifier extends Notifier<AsyncValue<List<Petition>>> {
           .read(dataServiceProvider)
           .fetchPetitions(churchId: profile?.churchId);
       state = AsyncValue.data(items);
-    } catch (_, __) {
+    } catch (e) {
+      debugPrint('PetitionsNotifier._reload: $e');
       state = AsyncValue.data(MockDataService.petitions);
     }
   }
@@ -168,7 +174,9 @@ class PetitionsNotifier extends Notifier<AsyncValue<List<Petition>>> {
             displayName: displayName,
             churchId: profile?.churchId,
           );
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('PetitionsNotifier.submit: $e');
+    }
     await _reload();
   }
 
@@ -208,7 +216,8 @@ class AdviceNotifier extends Notifier<AsyncValue<List<AdviceRequest>>> {
           .read(dataServiceProvider)
           .fetchAdviceRequests(churchId: profile?.churchId);
       state = AsyncValue.data(items);
-    } catch (_, __) {
+    } catch (e) {
+      debugPrint('AdviceNotifier._reload: $e');
       state = AsyncValue.data(MockDataService.adviceRequests);
     }
   }
@@ -243,7 +252,9 @@ class AdviceNotifier extends Notifier<AsyncValue<List<AdviceRequest>>> {
             displayName: displayName,
             churchId: profile?.churchId,
           );
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('AdviceNotifier.submit: $e');
+    }
     await _reload();
   }
 
@@ -293,7 +304,8 @@ class InspirationsNotifier extends Notifier<AsyncValue<List<Inspiration>>> {
           .read(dataServiceProvider)
           .fetchInspirations(churchId: profile?.churchId);
       state = AsyncValue.data(items);
-    } catch (_, __) {
+    } catch (e) {
+      debugPrint('InspirationsNotifier._reload: $e');
       state = AsyncValue.data(MockDataService.inspirations);
     }
   }
@@ -358,7 +370,8 @@ class SermonNotesNotifier extends Notifier<AsyncValue<List<SermonNote>>> {
           .read(dataServiceProvider)
           .fetchSermonNotes(churchId: profile?.churchId);
       state = AsyncValue.data(items);
-    } catch (_, __) {
+    } catch (e) {
+      debugPrint('SermonNotesNotifier._reload: $e');
       state = AsyncValue.data(MockDataService.sermonNotes);
     }
   }
@@ -444,7 +457,7 @@ final forumPostsStreamProvider = StreamProvider<List<ForumPost>>((ref) {
           ),
         )
         .toList();
-  }).handleError((_, __) {
+  }).handleError((_, _) {
     return MockDataService.forumPosts;
   });
 });
@@ -515,7 +528,8 @@ class EventsNotifier extends Notifier<AsyncValue<List<ChurchEvent>>> {
           .read(dataServiceProvider)
           .fetchEvents(churchId: profile?.churchId);
       state = AsyncValue.data(items);
-    } catch (_, __) {
+    } catch (e) {
+      debugPrint('EventsNotifier._reload: $e');
       state = AsyncValue.data(MockDataService.events);
     }
   }
@@ -532,7 +546,9 @@ class EventsNotifier extends Notifier<AsyncValue<List<ChurchEvent>>> {
             eventId: eventId,
             currentlyRegistered: currentlyRegistered,
           );
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('EventsNotifier.toggleRegistration: $e');
+    }
     await _reload();
   }
 
@@ -567,7 +583,8 @@ class AnnouncementsNotifier extends Notifier<AsyncValue<List<Announcement>>> {
           .read(dataServiceProvider)
           .fetchAnnouncements(churchId: profile?.churchId);
       state = AsyncValue.data(items);
-    } catch (_, __) {
+    } catch (e) {
+      debugPrint('AnnouncementsNotifier._reload: $e');
       state = AsyncValue.data(MockDataService.announcements);
     }
   }
@@ -607,7 +624,7 @@ final notificationsStreamProvider = StreamProvider<List<AppNotification>>((
           ),
         )
         .toList();
-  }).handleError((_, __) {
+  }).handleError((_, _) {
     return MockDataService.notifications;
   });
 });
@@ -649,7 +666,8 @@ class AdminUsersNotifier extends Notifier<AsyncValue<List<UserModel>>> {
     try {
       final users = await ref.read(dataServiceProvider).fetchAllUsers();
       state = AsyncValue.data(users);
-    } catch (_) {
+    } catch (e) {
+      debugPrint('AdminUsersNotifier._reload: $e');
       state = AsyncValue.data([
         MockDataService.currentUser,
         MockDataService.adminUser,
@@ -685,7 +703,8 @@ final feedPostsProvider = FutureProvider<List<ChurchFeedPost>>((ref) async {
     return await ref
         .read(dataServiceProvider)
         .fetchFeedPosts(churchId: profile?.churchId);
-  } catch (_) {
+  } catch (e) {
+    debugPrint('feedPostsProvider.fetch: $e');
     return MockDataService.feedPosts;
   }
 });
@@ -704,7 +723,8 @@ class FeedPostsNotifier extends Notifier<AsyncValue<List<ChurchFeedPost>>> {
           .read(dataServiceProvider)
           .fetchFeedPosts(churchId: profile?.churchId);
       state = AsyncValue.data(posts);
-    } catch (_) {
+    } catch (e) {
+      debugPrint('FeedPostsNotifier._reload: $e');
       state = AsyncValue.data(List.from(MockDataService.feedPosts));
     }
   }
@@ -726,8 +746,8 @@ class FeedPostsNotifier extends Notifier<AsyncValue<List<ChurchFeedPost>>> {
 
     try {
       await ref.read(dataServiceProvider).toggleFeedPostLike(postId);
-    } catch (_) {
-      // Keep optimistic or reload
+    } catch (e) {
+      debugPrint('FeedPostsNotifier.toggleLike: $e');
     }
   }
 
@@ -751,7 +771,8 @@ class FeedPostsNotifier extends Notifier<AsyncValue<List<ChurchFeedPost>>> {
             file: file,
           );
           uploadedUrls.add(url);
-        } catch (_) {
+        } catch (e) {
+          debugPrint('FeedPostsNotifier.createPost.upload: $e');
           // If upload fails (e.g. offline/demo), store path as fallback
           uploadedUrls.add(file.path);
         }
@@ -786,7 +807,9 @@ class FeedPostsNotifier extends Notifier<AsyncValue<List<ChurchFeedPost>>> {
         authorName: profile?.displayName ?? 'Media Ministry',
         authorAvatarUrl: profile?.avatarUrl,
       );
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('FeedPostsNotifier.createPost: $e');
+    }
 
     await _reload();
   }
@@ -798,7 +821,9 @@ class FeedPostsNotifier extends Notifier<AsyncValue<List<ChurchFeedPost>>> {
 
     try {
       await ref.read(dataServiceProvider).deleteFeedPost(postId);
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('FeedPostsNotifier.deletePost: $e');
+    }
 
     await _reload();
   }
@@ -1146,4 +1171,5 @@ final gamificationNotifierProvider =
     NotifierProvider<GamificationNotifier, AsyncValue<GamificationState>>(
   GamificationNotifier.new,
 );
+
 

@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/providers/app_providers.dart';
 import 'core/router/app_router.dart';
 import 'core/supabase/supabase_config.dart';
+import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 
 Future<void> main() async {
@@ -16,11 +17,16 @@ Future<void> main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  // ── Initialise Supabase ──────────────────────────────────────────────────
-  await Supabase.initialize(
-    url: SupabaseConfig.supabaseUrl,
-    anonKey: SupabaseConfig.supabaseAnonKey,
-  );
+  // ── Load environment variables from .env ─────────────────────────────────
+  await SupabaseConfig.loadEnv();
+
+  // ── Initialise Supabase (skip if credentials are placeholders) ───────────
+  if (SupabaseConfig.isConfigured) {
+    await Supabase.initialize(
+      url: SupabaseConfig.supabaseUrl,
+      publishableKey: SupabaseConfig.supabasePublishableKey,
+    );
+  }
 
   runApp(const ProviderScope(child: KingdomQuestApp()));
 }
@@ -31,8 +37,10 @@ class KingdomQuestApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
-    final themeMode = ref.watch(themeModeProvider);
-    final colorTheme = ref.watch(colorThemeProvider);
+    final themeModeAsync = ref.watch(themeModeProvider);
+    final colorThemeAsync = ref.watch(colorThemeProvider);
+    final themeMode = themeModeAsync.value ?? ThemeMode.light;
+    final colorTheme = colorThemeAsync.value ?? ColorThemeName.defaultTheme;
 
     return MaterialApp.router(
       title: 'Kingdom Quest',
@@ -44,3 +52,4 @@ class KingdomQuestApp extends ConsumerWidget {
     );
   }
 }
+

@@ -70,3 +70,4 @@ final profileNotifierProvider =
     NotifierProvider<ProfileNotifier, AsyncValue<UserModel?>>(
       ProfileNotifier.new,
     );
+

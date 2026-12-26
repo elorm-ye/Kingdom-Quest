@@ -63,14 +63,15 @@ The Flutter mobile application includes an **Offline Demo & Quick Test Mode**, a
 # From the root directory
 flutter pub get
 
-# (Optional) Open lib/core/supabase/supabase_config.dart and replace
-# placeholder values with your Supabase Project URL and Anon Key:
-#   static const String supabaseUrl = 'https://your-project-ref.supabase.co';
-#   static const String supabaseAnonKey = 'your-anon-key-here';
+# Copy .env and fill in your Supabase credentials:
+cp .env .env.local
+# Edit .env.local with your Project URL and Publishable Key from Supabase Dashboard
 
 # Run the app (Demo mode is active by default if no backend is provided!)
 flutter run
 ```
+
+Credentials are loaded at runtime from `.env` via `flutter_dotenv` — no need to edit Dart source files.
 
 ### 3. Running the Next.js Web App
 ```bash

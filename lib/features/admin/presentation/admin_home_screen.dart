@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/providers/feature_providers.dart';
+import 'package:kingdom_quest/core/providers/features/feature_providers_barrel.dart';
 
 /// Admin home — stats overview, quick-action tiles, recent activity.
 class AdminHomeScreen extends ConsumerWidget {
@@ -312,3 +312,4 @@ class AdminHomeScreen extends ConsumerWidget {
     );
   }
 }
+

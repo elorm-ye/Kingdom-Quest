@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import '../../../core/providers/feature_providers.dart';
+import 'package:kingdom_quest/core/providers/features/feature_providers_barrel.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../shared/models/personal_note.dart';
@@ -432,7 +432,7 @@ class _PersonalNotesScreenState extends ConsumerState<PersonalNotesScreen> {
                         vertical: AppSpacing.sm,
                       ),
                       itemCount: filteredNotes.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
+                      separatorBuilder: (_, _) => const SizedBox(height: 12),
                       itemBuilder: (ctx, idx) {
                         final note = filteredNotes[idx];
                         final cardColor = isDark
@@ -544,3 +544,4 @@ class _PersonalNotesScreenState extends ConsumerState<PersonalNotesScreen> {
     );
   }
 }
+

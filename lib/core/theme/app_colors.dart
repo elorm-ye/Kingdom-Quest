@@ -227,3 +227,4 @@ enum ColorThemeName {
   final Color previewBg;
   const ColorThemeName(this.label, this.primaryColor, this.previewBg);
 }
+

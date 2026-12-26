@@ -271,12 +271,16 @@ kingdom_quest/                          ← Flutter Mobile App
 | **Back Button App Exit Fix** | ✅ | N/A | `AppPopScope` & `_tabHistory` | Done |
 | **Prayer Requests & Wall** | ✅ | ✅ | Supabase DB | Done |
 | **Petitions & Advice** | ✅ | ✅ | Supabase DB | Done |
-| **Anonymous Community Forum**| ✅ | ✅ | Hashed Token Privacy | Done |
-| **Sunday Moments Feed** | ✅ | ✅ | Supabase Storage + Feed | Done |
+| **Anonymous Community Forum** | ✅ | Pending | Edge Functions (token hashing) | Pending |
+| **Sunday Moments Feed** | ✅ | Pending | Storage bucket policies | Pending |
 | **Offline Bible Reader (66 Books)** | ✅ | Pending | Embedded + Local | Done |
 | **Curated Youth Reading Plans** | ✅ | Pending | SharedPreferences | Done |
 | **Devotional Journal & Notes** | ✅ | Pending | Local + SharedPreferences | Done |
-| **Answered Prayers & Testimonies** | ✅ | Pending | Mock + DB Ready | Done |
+| **Answered Prayers & Testimonies** | ✅ | Pending | Mock + DB Ready | Pending |
 | **Daily Quests & Streak System** | ✅ | Pending | SharedPreferences + Notifier | Done |
 | **Milestone Badges (8 Badges)** | ✅ | Pending | Gamification Engine | Done |
 | **Weekly Bible Trivia Challenge** | ✅ | Pending | Timed Quiz Engine | Done |
+| **Firebase Cloud Messaging (Push)** | Pending | Pending | Edge Functions + FCM | Pending |
+| **End-to-End Testing** | Pending | Pending | CI/CD pipeline | Pending |
+| **App Icon & Splash Assets** | Pending | Pending | Design assets | Pending |
+| **Android Play Store Build** | Pending | N/A | Release signing | Pending |

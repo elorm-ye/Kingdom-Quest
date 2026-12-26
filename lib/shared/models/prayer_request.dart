@@ -74,3 +74,4 @@ class PrayerResponse {
     required this.createdAt,
   });
 }
+

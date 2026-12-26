@@ -50,3 +50,4 @@ class ForumComment {
     this.replies = const [],
   });
 }
+

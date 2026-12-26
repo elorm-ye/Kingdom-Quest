@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../shared/models/models.dart';
-import '../../../core/providers/feature_providers.dart';
+import 'package:kingdom_quest/core/providers/features/feature_providers_barrel.dart';
 import '../../../shared/widgets/app_pop_scope.dart';
 
 /// Admin forum moderation — review reported posts and remove content.
@@ -285,3 +285,4 @@ class _ForumAdminCard extends StatelessWidget {
     );
   }
 }
+

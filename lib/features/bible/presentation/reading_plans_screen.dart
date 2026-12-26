@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/providers/feature_providers.dart';
+import 'package:kingdom_quest/core/providers/features/feature_providers_barrel.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../shared/services/bible_service.dart';
@@ -229,7 +229,7 @@ class _ReadingPlansScreenState extends ConsumerState<ReadingPlansScreen> {
                         physics: const NeverScrollableScrollPhysics(),
                         padding: const EdgeInsets.all(AppSpacing.md),
                         itemCount: plan.days.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 8),
+                        separatorBuilder: (_, _) => const SizedBox(height: 8),
                         itemBuilder: (ctx, dayIdx) {
                           final day = plan.days[dayIdx];
                           final isCompleted =
@@ -371,3 +371,4 @@ class _ReadingPlansScreenState extends ConsumerState<ReadingPlansScreen> {
     );
   }
 }
+

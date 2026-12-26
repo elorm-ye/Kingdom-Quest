@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/providers/feature_providers.dart';
+import 'package:kingdom_quest/core/providers/features/feature_providers_barrel.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../shared/models/bible_models.dart';
@@ -300,7 +300,7 @@ class _BibleReaderScreenState extends ConsumerState<BibleReaderScreen> {
                         vertical: AppSpacing.lg,
                       ),
                       itemCount: chapter.verses.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
+                      separatorBuilder: (_, _) => const SizedBox(height: 12),
                       itemBuilder: (ctx, idx) {
                         final verse = chapter.verses[idx];
                         return InkWell(
@@ -615,7 +615,7 @@ class _BookChapterPickerModalState extends State<_BookChapterPickerModal>
     return ListView.separated(
       padding: const EdgeInsets.all(AppSpacing.md),
       itemCount: books.length,
-      separatorBuilder: (_, __) => const Divider(height: 1),
+      separatorBuilder: (_, _) => const Divider(height: 1),
       itemBuilder: (ctx, idx) {
         final book = books[idx];
         final isSelected = book.id == _selectedBook.id;
@@ -649,3 +649,4 @@ class _BookChapterPickerModalState extends State<_BookChapterPickerModal>
     );
   }
 }
+

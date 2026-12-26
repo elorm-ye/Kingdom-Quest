@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/providers/feature_providers.dart';
+import 'package:kingdom_quest/core/providers/features/feature_providers_barrel.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../shared/models/gamification_models.dart';
@@ -341,7 +341,7 @@ class _TriviaQuizScreenState extends ConsumerState<TriviaQuizScreen> {
           Expanded(
             child: ListView.separated(
               itemCount: question.options.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 10),
+              separatorBuilder: (_, _) => const SizedBox(height: 10),
               itemBuilder: (ctx, optIdx) {
                 final optionText = question.options[optIdx];
                 final isCorrect = optIdx == question.correctOptionIndex;
@@ -579,3 +579,4 @@ class _TriviaQuizScreenState extends ConsumerState<TriviaQuizScreen> {
     );
   }
 }
+

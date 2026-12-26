@@ -67,19 +67,22 @@ class SupabaseDataService {
   // PRAYER REQUESTS
   // ─────────────────────────────────────────────────────────────────────────
 
-  Future<List<PrayerRequest>> fetchPrayerRequests({String? churchId}) async {
+  Future<List<PrayerRequest>> fetchPrayerRequests({
+    String? churchId,
+    int? limit,
+    int? offset,
+  }) async {
     var query = _client
         .from('prayer_requests')
         .select('*, prayer_responses(*)');
 
     if (churchId != null) {
-      final data = await query
-          .eq('church_id', churchId)
-          .order('created_at', ascending: false);
-      return (data as List).map((m) => _prayerRequestFromMap(m)).toList();
+      query = query.eq('church_id', churchId);
     }
 
-    final data = await query.order('created_at', ascending: false);
+    final from = offset ?? 0;
+    final pageSize = limit ?? 50;
+    final data = await query.range(from, from + pageSize - 1).order('created_at', ascending: false);
     return (data as List).map((m) => _prayerRequestFromMap(m)).toList();
   }
 
@@ -138,19 +141,17 @@ class SupabaseDataService {
   // PETITIONS
   // ─────────────────────────────────────────────────────────────────────────
 
-  Future<List<Petition>> fetchPetitions({String? churchId}) async {
-    if (churchId != null) {
-      final data = await _client
-          .from('petitions')
-          .select()
-          .eq('church_id', churchId)
-          .order('created_at', ascending: false);
-      return (data as List).map((m) => _petitionFromMap(m)).toList();
-    }
-    final data = await _client
-        .from('petitions')
-        .select()
-        .order('created_at', ascending: false);
+  Future<List<Petition>> fetchPetitions({
+    String? churchId,
+    int? limit,
+    int? offset,
+  }) async {
+    var query = _client.from('petitions').select();
+    if (churchId != null) query = query.eq('church_id', churchId);
+
+    final from = offset ?? 0;
+    final pageSize = limit ?? 50;
+    final data = await query.range(from, from + pageSize - 1).order('created_at', ascending: false);
     return (data as List).map((m) => _petitionFromMap(m)).toList();
   }
 
@@ -189,19 +190,17 @@ class SupabaseDataService {
   // ADVICE
   // ─────────────────────────────────────────────────────────────────────────
 
-  Future<List<AdviceRequest>> fetchAdviceRequests({String? churchId}) async {
-    if (churchId != null) {
-      final data = await _client
-          .from('advice_requests')
-          .select('*, advice_responses(*)')
-          .eq('church_id', churchId)
-          .order('created_at', ascending: false);
-      return (data as List).map((m) => _adviceRequestFromMap(m)).toList();
-    }
-    final data = await _client
-        .from('advice_requests')
-        .select('*, advice_responses(*)')
-        .order('created_at', ascending: false);
+  Future<List<AdviceRequest>> fetchAdviceRequests({
+    String? churchId,
+    int? limit,
+    int? offset,
+  }) async {
+    var query = _client.from('advice_requests').select('*, advice_responses(*)');
+    if (churchId != null) query = query.eq('church_id', churchId);
+
+    final from = offset ?? 0;
+    final pageSize = limit ?? 50;
+    final data = await query.range(from, from + pageSize - 1).order('created_at', ascending: false);
     return (data as List).map((m) => _adviceRequestFromMap(m)).toList();
   }
 
@@ -252,22 +251,21 @@ class SupabaseDataService {
   // INSPIRATIONS
   // ─────────────────────────────────────────────────────────────────────────
 
-  Future<List<Inspiration>> fetchInspirations({String? churchId}) async {
+  Future<List<Inspiration>> fetchInspirations({
+    String? churchId,
+    int? limit,
+    int? offset,
+  }) async {
     final userId = _client.auth.currentUser?.id;
 
-    final List<dynamic> data;
-    if (churchId != null) {
-      data = await _client
-          .from('inspirations')
-          .select('*, inspiration_reactions(user_id)')
-          .eq('church_id', churchId)
-          .order('published_at', ascending: false);
-    } else {
-      data = await _client
-          .from('inspirations')
-          .select('*, inspiration_reactions(user_id)')
-          .order('published_at', ascending: false);
-    }
+    var query = _client
+        .from('inspirations')
+        .select('*, inspiration_reactions(user_id)');
+    if (churchId != null) query = query.eq('church_id', churchId);
+
+    final from = offset ?? 0;
+    final pageSize = limit ?? 50;
+    final data = await query.range(from, from + pageSize - 1).order('published_at', ascending: false);
 
     return data.map((m) {
       final reactions = m['inspiration_reactions'] as List? ?? [];
@@ -329,20 +327,17 @@ class SupabaseDataService {
   // SERMON NOTES
   // ─────────────────────────────────────────────────────────────────────────
 
-  Future<List<SermonNote>> fetchSermonNotes({String? churchId}) async {
-    final List<dynamic> data;
-    if (churchId != null) {
-      data = await _client
-          .from('sermon_notes')
-          .select()
-          .eq('church_id', churchId)
-          .order('sermon_date', ascending: false);
-    } else {
-      data = await _client
-          .from('sermon_notes')
-          .select()
-          .order('sermon_date', ascending: false);
-    }
+  Future<List<SermonNote>> fetchSermonNotes({
+    String? churchId,
+    int? limit,
+    int? offset,
+  }) async {
+    var query = _client.from('sermon_notes').select();
+    if (churchId != null) query = query.eq('church_id', churchId);
+
+    final from = offset ?? 0;
+    final pageSize = limit ?? 50;
+    final data = await query.range(from, from + pageSize - 1).order('sermon_date', ascending: false);
     return data.map((m) => _sermonNoteFromMap(m)).toList();
   }
 
@@ -396,22 +391,20 @@ class SupabaseDataService {
   // FORUM POSTS
   // ─────────────────────────────────────────────────────────────────────────
 
-  Future<List<ForumPost>> fetchForumPosts({String? churchId}) async {
-    final List<dynamic> data;
-    if (churchId != null) {
-      data = await _client
-          .from('forum_posts')
-          .select()
-          .eq('is_removed', false)
-          .eq('church_id', churchId)
-          .order('vote_score', ascending: false);
-    } else {
-      data = await _client
-          .from('forum_posts')
-          .select()
-          .eq('is_removed', false)
-          .order('vote_score', ascending: false);
-    }
+  Future<List<ForumPost>> fetchForumPosts({
+    String? churchId,
+    int? limit,
+    int? offset,
+  }) async {
+    var query = _client
+        .from('forum_posts')
+        .select()
+        .eq('is_removed', false);
+    if (churchId != null) query = query.eq('church_id', churchId);
+
+    final from = offset ?? 0;
+    final pageSize = limit ?? 50;
+    final data = await query.range(from, from + pageSize - 1).order('vote_score', ascending: false);
     return data.map((m) => _forumPostFromMap(m)).toList();
   }
 
@@ -474,22 +467,21 @@ class SupabaseDataService {
   // EVENTS
   // ─────────────────────────────────────────────────────────────────────────
 
-  Future<List<ChurchEvent>> fetchEvents({String? churchId}) async {
+  Future<List<ChurchEvent>> fetchEvents({
+    String? churchId,
+    int? limit,
+    int? offset,
+  }) async {
     final userId = _client.auth.currentUser?.id;
 
-    final List<dynamic> data;
-    if (churchId != null) {
-      data = await _client
-          .from('events')
-          .select('*, event_registrations(user_id)')
-          .eq('church_id', churchId)
-          .order('start_time', ascending: true);
-    } else {
-      data = await _client
-          .from('events')
-          .select('*, event_registrations(user_id)')
-          .order('start_time', ascending: true);
-    }
+    var query = _client
+        .from('events')
+        .select('*, event_registrations(user_id)');
+    if (churchId != null) query = query.eq('church_id', churchId);
+
+    final from = offset ?? 0;
+    final pageSize = limit ?? 50;
+    final data = await query.range(from, from + pageSize - 1).order('start_time', ascending: true);
 
     return data.map((m) {
       final regs = m['event_registrations'] as List? ?? [];
@@ -553,22 +545,22 @@ class SupabaseDataService {
   // ANNOUNCEMENTS
   // ─────────────────────────────────────────────────────────────────────────
 
-  Future<List<Announcement>> fetchAnnouncements({String? churchId}) async {
-    final List<dynamic> data;
-    if (churchId != null) {
-      data = await _client
-          .from('announcements')
-          .select('*, profiles(display_name)')
-          .eq('church_id', churchId)
-          .order('is_pinned', ascending: false)
-          .order('created_at', ascending: false);
-    } else {
-      data = await _client
-          .from('announcements')
-          .select('*, profiles(display_name)')
-          .order('is_pinned', ascending: false)
-          .order('created_at', ascending: false);
-    }
+  Future<List<Announcement>> fetchAnnouncements({
+    String? churchId,
+    int? limit,
+    int? offset,
+  }) async {
+    var query = _client
+        .from('announcements')
+        .select('*, profiles(display_name)');
+    if (churchId != null) query = query.eq('church_id', churchId);
+
+    final from = offset ?? 0;
+    final pageSize = limit ?? 50;
+    final data = await query
+        .range(from, from + pageSize - 1)
+        .order('is_pinned', ascending: false)
+        .order('created_at', ascending: false);
     return data.map((m) => _announcementFromMap(m)).toList();
   }
 
@@ -592,14 +584,22 @@ class SupabaseDataService {
   // NOTIFICATIONS
   // ─────────────────────────────────────────────────────────────────────────
 
-  Future<List<AppNotification>> fetchNotifications() async {
+  Future<List<AppNotification>> fetchNotifications({
+    int? limit,
+    int? offset,
+  }) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) return [];
 
-    final data = await _client
+    var query = _client
         .from('notifications')
         .select()
-        .eq('user_id', userId)
+        .eq('user_id', userId);
+
+    final from = offset ?? 0;
+    final pageSize = limit ?? 50;
+    final data = await query
+        .range(from, from + pageSize - 1)
         .order('created_at', ascending: false);
 
     return (data as List).map((m) => _notificationFromMap(m)).toList();
@@ -626,10 +626,13 @@ class SupabaseDataService {
   // ADMIN — Users
   // ─────────────────────────────────────────────────────────────────────────
 
-  Future<List<UserModel>> fetchAllUsers() async {
-    final data = await _client
-        .from('profiles')
-        .select()
+  Future<List<UserModel>> fetchAllUsers({int? limit, int? offset}) async {
+    var query = _client.from('profiles').select();
+
+    final from = offset ?? 0;
+    final pageSize = limit ?? 50;
+    final data = await query
+        .range(from, from + pageSize - 1)
         .order('created_at', ascending: false);
 
     return (data as List).map((m) {
@@ -895,26 +898,26 @@ class SupabaseDataService {
   // CHURCH FEED POSTS (SUNDAY & MEETINGS INSTAGRAM FEED)
   // ─────────────────────────────────────────────────────────────────────────
 
-  Future<List<ChurchFeedPost>> fetchFeedPosts({String? churchId}) async {
+  Future<List<ChurchFeedPost>> fetchFeedPosts({
+    String? churchId,
+    int? limit,
+    int? offset,
+  }) async {
     final user = _client.auth.currentUser;
     var query = _client.from('church_feed_posts').select('*, church_feed_likes(user_id)');
+    if (churchId != null) query = query.eq('church_id', churchId);
 
-    final List<dynamic> data;
-    if (churchId != null) {
-      data = await query
-          .eq('church_id', churchId)
-          .order('meeting_date', ascending: false)
-          .order('created_at', ascending: false);
-    } else {
-      data = await query
-          .order('meeting_date', ascending: false)
-          .order('created_at', ascending: false);
-    }
+    final from = offset ?? 0;
+    final pageSize = limit ?? 50;
+    final data = await query
+        .range(from, from + pageSize - 1)
+        .order('meeting_date', ascending: false)
+        .order('created_at', ascending: false);
 
     return data.map((m) {
       final likes = m['church_feed_likes'] as List? ?? [];
       final isLiked = user != null && likes.any((l) => l['user_id'] == user.id);
-      return _churchFeedPostFromMap(m as Map<String, dynamic>, isLiked: isLiked);
+      return _churchFeedPostFromMap(m, isLiked: isLiked);
     }).toList();
   }
 
@@ -1026,3 +1029,4 @@ class SupabaseDataService {
     );
   }
 }
+

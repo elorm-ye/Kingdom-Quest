@@ -1,17 +1,27 @@
-/// Supabase configuration constants.
-/// These values come from your Supabase project dashboard:
-/// Settings → API → Project URL & Project API Keys
-///
-/// ⚠️  REPLACE THE PLACEHOLDER VALUES BELOW WITH YOUR REAL CREDENTIALS
-///     before running the app against the live backend.
+/// Supabase configuration.
+/// Values are loaded from `.env` at runtime via flutter_dotenv.
+/// Copy `.env` to `.env.local` (or set environment variables) and fill in
+/// your Supabase project URL and publishable key from the dashboard.
 library;
+
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class SupabaseConfig {
   SupabaseConfig._();
 
-  // ── Fill in your project values ──────────────────────────────────────────
-  static const String supabaseUrl = 'https://your-project-ref.supabase.co';
-  static const String supabaseAnonKey = 'your-anon-key-here';
+  /// Load environment variables from .env file. Call this before using Supabase.
+  static Future<void> loadEnv() async {
+    await dotenv.load(fileName: '.env');
+  }
+
+  // ── Supabase credentials (from .env) ────────────────────────────────────
+  static String get supabaseUrl =>
+      dotenv.env['SUPABASE_URL'] ?? 'https://your-project-ref.supabase.co';
+
+  static String get supabasePublishableKey =>
+      dotenv.env['SUPABASE_PUBLISHABLE_KEY'] ??
+      dotenv.env['SUPABASE_ANON_KEY'] ??
+      'your-publishable-key-here';
   // ─────────────────────────────────────────────────────────────────────────
 
   /// Storage bucket for user avatars
@@ -32,4 +42,12 @@ class SupabaseConfig {
 
   /// Default church ID used when a user hasn't joined a specific church
   static const String defaultChurchId = 'church_001';
+
+  /// True when credentials look configured (not placeholders)
+  static bool get isConfigured =>
+      supabaseUrl.contains('supabase.co') &&
+      !supabaseUrl.contains('your-project-ref') &&
+      supabasePublishableKey.isNotEmpty &&
+      !supabasePublishableKey.contains('your-');
 }
+
