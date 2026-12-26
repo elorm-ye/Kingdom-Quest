@@ -5,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../shared/widgets/shadcn_widgets.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -97,13 +98,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     } catch (_) {}
   }
 
-  @override
-  void dispose() {
-    _emailCtrl.dispose();
-    _passCtrl.dispose();
-    super.dispose();
-  }
-
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -174,229 +168,217 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       },
       child: Scaffold(
         body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
-          child: Column(
-            children: [
-              const SizedBox(height: AppSpacing.huge),
-              // Brand mark
-              Center(child: _mark(theme)),
-              const SizedBox(height: AppSpacing.xxxl),
-              Text(
-                'Welcome back',
-                style: textTheme.displayLarge,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                'Sign in to continue your journey',
-                style: textTheme.bodyLarge?.copyWith(color: colorScheme.onSurfaceVariant),
-              ),
-              const SizedBox(height: AppSpacing.xxxl),
-              Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _label('Email', theme),
-                    const SizedBox(height: AppSpacing.sm),
-                    TextFormField(
-                      controller: _emailCtrl,
-                      keyboardType: TextInputType.emailAddress,
-                      decoration: InputDecoration(
-                        hintText: 'your@email.com',
-                        prefixIcon: Icon(
-                          Icons.email_outlined,
-                          size: 20,
-                        ),
-                      ),
-                      validator: (v) => v == null || !v.contains('@')
-                          ? 'Enter a valid email'
-                          : null,
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
-                    _label('Password', theme),
-                    const SizedBox(height: AppSpacing.sm),
-                    TextFormField(
-                      controller: _passCtrl,
-                      obscureText: _obscure,
-                      decoration: InputDecoration(
-                        hintText: 'Enter your password',
-                        prefixIcon: Icon(
-                          Icons.lock_outline_rounded,
-                          size: 20,
-                        ),
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            _obscure
-                                ? Icons.visibility_off_outlined
-                                : Icons.visibility_outlined,
-                            size: 20,
-                          ),
-                          onPressed: () =>
-                              setState(() => _obscure = !_obscure),
-                        ),
-                      ),
-                      validator: (v) => v != null && v.length >= 6
-                          ? null
-                          : 'Min 6 characters',
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Row(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
+            child: Column(
+              children: [
+                const SizedBox(height: AppSpacing.huge),
+                // Brand mark
+                Center(child: _mark(theme)),
+                const SizedBox(height: AppSpacing.xxxl),
+                Text(
+                  'Welcome back',
+                  style: textTheme.displayLarge,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  'Sign in to continue your journey',
+                  style: textTheme.bodyLarge?.copyWith(color: colorScheme.onSurfaceVariant),
+                ),
+                const SizedBox(height: AppSpacing.xxxl),
+                // shadcn-style form card
+                ShadcnCard(
+                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  bordered: true,
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        ShadcnFormField(
+                          label: 'Email',
+                          hintText: 'your@email.com',
+                          controller: _emailCtrl,
+                          keyboardType: TextInputType.emailAddress,
+                          prefixIcon: Icons.email_outlined,
+                          validator: (v) => v == null || !v.contains('@')
+                              ? 'Enter a valid email'
+                              : null,
+                        ),
+                        const SizedBox(height: AppSpacing.xl),
+                        ShadcnFormField(
+                          label: 'Password',
+                          hintText: 'Enter your password',
+                          controller: _passCtrl,
+                          obscureText: _obscure,
+                          prefixIcon: Icons.lock_outline_rounded,
+                          suffixIcon: Icons.visibility_outlined,
+                          onSuffixIconPressed: () =>
+                              setState(() => _obscure = !_obscure),
+                          validator: (v) => v != null && v.length >= 6
+                              ? null
+                              : 'Min 6 characters',
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        Row(
+                          children: [
+                            SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: Checkbox(
+                                value: _rememberMe,
+                                activeColor: colorScheme.primary,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                onChanged: (v) => setState(() => _rememberMe = v ?? true),
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.sm),
+                            GestureDetector(
+                              onTap: () => setState(() => _rememberMe = !_rememberMe),
+                              child: Text(
+                                'Remember me',
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                            const Spacer(),
+                            ShadcnButton(
+                              variant: ButtonVariant.link,
+                              onPressed: _forgotPassword,
+                              padding: EdgeInsets.zero,
+                              child: Text(
+                                'Forgot password?',
+                                style: textTheme.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: colorScheme.primary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (_hasSavedCredentials) ...[
+                          const SizedBox(height: AppSpacing.sm),
+                          Row(
+                            children: [
+                              Icon(Icons.lock_clock_outlined, size: 14, color: colorScheme.primary),
+                              const SizedBox(width: 4),
+                              Text(
+                                'Saved account ready',
+                                style: textTheme.labelSmall?.copyWith(color: colorScheme.primary),
+                              ),
+                              const Spacer(),
+                              GestureDetector(
+                                onTap: _clearSavedCredentials,
+                                child: Text(
+                                  'Clear saved',
+                                  style: textTheme.labelSmall?.copyWith(
+                                    color: colorScheme.error,
+                                    decoration: TextDecoration.underline,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                        const SizedBox(height: AppSpacing.xxl),
                         SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: Checkbox(
-                            value: _rememberMe,
-                            activeColor: colorScheme.primary,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            onChanged: (v) => setState(() => _rememberMe = v ?? true),
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        GestureDetector(
-                          onTap: () => setState(() => _rememberMe = !_rememberMe),
-                          child: Text(
-                            'Remember me',
-                            style: textTheme.bodySmall?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ),
-                        const Spacer(),
-                        TextButton(
-                          onPressed: _forgotPassword,
-                          style: TextButton.styleFrom(
-                            padding: EdgeInsets.zero,
-                            minimumSize: Size.zero,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          ),
-                          child: Text(
-                            'Forgot password?',
-                            style: textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: colorScheme.primary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (_hasSavedCredentials) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      Row(
-                        children: [
-                          Icon(Icons.lock_clock_outlined, size: 14, color: colorScheme.primary),
-                          const SizedBox(width: 4),
-                          Text(
-                            'Saved account ready',
-                            style: textTheme.labelSmall?.copyWith(color: colorScheme.primary),
-                          ),
-                          const Spacer(),
-                          GestureDetector(
-                            onTap: _clearSavedCredentials,
+                          width: double.infinity,
+                          child: ShadcnButton(
+                            variant: ButtonVariant.primary,
+                            onPressed: isLoading ? null : _login,
+                            loading: isLoading,
                             child: Text(
-                              'Clear saved',
-                              style: textTheme.labelSmall?.copyWith(
-                                color: colorScheme.error,
-                                decoration: TextDecoration.underline,
+                              isLoading ? '' : 'Sign In',
+                              style: textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
-                        ],
-                      ),
-                    ],
-                    const SizedBox(height: AppSpacing.xxl),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: isLoading ? null : _login,
-                        child: isLoading
-                            ? SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  valueColor: AlwaysStoppedAnimation(
-                                    colorScheme.onPrimary,
-                                  ),
+                        ),
+                        if (isLoading)
+                          SizedBox(
+                            height: 20,
+                            child: Center(
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation(
+                                  colorScheme.onPrimary,
                                 ),
-                              )
-                            : const Text('Sign In'),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xxl),
+                ShadcnSeparator(
+                  text: 'or test app without backend',
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                // Demo Test buttons
+                Row(
+                  children: [
+                    Expanded(
+                      child: ShadcnButton(
+                        variant: ButtonVariant.outline,
+                        onPressed: () async {
+                          await ref
+                              .read(authNotifierProvider.notifier)
+                              .signInAsDemo(isAdmin: false);
+                          if (context.mounted) context.go('/home');
+                        },
+                        child: const Text('Demo Member'),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: ShadcnButton(
+                        variant: ButtonVariant.outline,
+                        onPressed: () async {
+                          await ref
+                              .read(authNotifierProvider.notifier)
+                              .signInAsDemo(isAdmin: true);
+                          if (context.mounted) context.go('/admin');
+                        },
+                        child: const Text('Demo Admin'),
                       ),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: AppSpacing.xxl),
-              _dividerRow(
-                theme,
-                text: 'or test app without backend',
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              // Demo Test buttons
-              Row(
-                children: [
-                  Expanded(
-                    child: _socialBtn(
-                      Icons.person_outline_rounded,
-                      'Demo Member',
-                      () async {
-                        await ref
-                            .read(authNotifierProvider.notifier)
-                            .signInAsDemo(isAdmin: false);
-                        if (context.mounted) context.go('/home');
-                      },
-                      theme,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: _socialBtn(
-                      Icons.admin_panel_settings_outlined,
-                      'Demo Admin',
-                      () async {
-                        await ref
-                            .read(authNotifierProvider.notifier)
-                            .signInAsDemo(isAdmin: true);
-                        if (context.mounted) context.go('/admin');
-                      },
-                      theme,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.xxxl),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    "Don't have an account? ",
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () => context.push('/register'),
-                    child: Text(
-                      'Sign Up',
+                const SizedBox(height: AppSpacing.xxxl),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      "Don't have an account? ",
                       style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: colorScheme.primary,
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.huge),
-            ],
+                    GestureDetector(
+                      onTap: () => context.push('/register'),
+                      child: Text(
+                        'Sign Up',
+                        style: textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: colorScheme.primary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.huge),
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   Widget _mark(ThemeData theme) => Container(
     width: 72,
@@ -432,43 +414,4 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       ),
     ),
   );
-
-  Widget _label(String t, ThemeData theme) => Text(
-    t,
-    style: theme.textTheme.labelMedium?.copyWith(
-      color: theme.colorScheme.onSurface,
-    ),
-  );
-
-  Widget _dividerRow(ThemeData theme, {String text = 'or continue with'}) => Row(
-    children: [
-      Expanded(
-        child: Divider(),
-      ),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-        child: Text(
-          text,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ),
-      Expanded(
-        child: Divider(),
-      ),
-    ],
-  );
-
-  Widget _socialBtn(
-    IconData icon,
-    String label,
-    VoidCallback onTap,
-    ThemeData theme,
-  ) => FilledButton.tonalIcon(
-    onPressed: onTap,
-    icon: Icon(icon, size: 20),
-    label: Text(label),
-  );
 }
-
