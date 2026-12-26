@@ -132,17 +132,15 @@ jobs:
           OWNER_SIGNED: ${{ needs.build-android.outputs.owner_signed }}
         shell: bash
         run: |
-          # Publish the initial preview automatically. Later debug-signed
-          # previews are published only by explicit workflow_dispatch.
-          # Once owner signing is configured, every successful main build
-          # can become the latest release.
-          latest="$(gh release list --limit 1 --json tagName --jq '.[0].tagName // ""')"
-          if [[ "$OWNER_SIGNED" != "true" && -n "$latest" && "$GITHUB_EVENT_NAME" != "workflow_dispatch" ]]; then
-            echo "A preview already exists; use Run workflow to publish a new preview."
-            exit 0
-          fi
+          # A new app version publishes automatically. Avoid issuing different
+          # temporary signing keys for routine commits to the same version.
           version="$(cat dist/version.txt)"
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          latest="$(gh release list --limit 1 --json tagName --jq '.[0].tagName // ""')"
+          if [[ "$OWNER_SIGNED" != "true" && "$latest" == "android-$version-preview."* && "$GITHUB_EVENT_NAME" != "workflow_dispatch" ]]; then
+            echo "This version already has a preview; use Run workflow to publish again."
+            exit 0
+          fi
           tag="android-$version-preview.$GITHUB_RUN_NUMBER"
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Release already exists; leaving its APK unchanged."
@@ -156,7 +154,7 @@ jobs:
             signing="Test APK signed with a temporary debug key. Upgrading over a differently signed install may require uninstalling it first; preserve your data before uninstalling."
           fi
           printf '%s\n\n%s\n\n%s\n' \
-            "An offline demo preview with sample member and administrator data. No live Supabase credentials are embedded." \
+            "An offline demo preview with sample member and administrator data. Restores the original Material login and registration design. No live Supabase credentials are embedded." \
             "$signing" \
             "Download kingdom-quest.apk to your Android phone. The accompanying .sha256 file verifies the download. Source commit: $GITHUB_SHA." > notes.md
           gh release create "$tag" kingdom-quest.apk kingdom-quest.apk.sha256 \

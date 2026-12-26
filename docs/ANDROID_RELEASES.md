@@ -5,7 +5,7 @@ The [latest GitHub release](https://github.com/elorm-ye/Kingdom-Quest/releases/l
 - `kingdom-quest.apk.sha256`: SHA-256 checksum for the APK.
 
 CI runs Flutter analysis and tests, builds a release-mode APK, verifies its signature,
-and uploads the build artifact. The first successful main build publishes a preview
+and uploads the build artifact. A successful main build of a new app version publishes a preview
 release automatically. A failed build or failing tests will not publish a release.
 
 The preview uses the standard Android debug signing configuration if no owner signing
