@@ -191,9 +191,13 @@ class ShadcnButton extends StatelessWidget {
       );
     }
 
-    return SizedBox(
-      width: double.infinity,
-      child: button,
+    // Fill available width, but shrink-wrap inside an unconstrained Row
+    // (for example the Forgot password link on the login screen).
+    return LayoutBuilder(
+      builder: (context, constraints) => SizedBox(
+        width: constraints.hasBoundedWidth ? double.infinity : null,
+        child: button,
+      ),
     );
   }
 }

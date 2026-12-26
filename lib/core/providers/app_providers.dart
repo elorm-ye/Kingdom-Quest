@@ -9,6 +9,7 @@ import '../../shared/services/mock_data_service.dart';
 import '../../shared/services/storage_service.dart';
 import '../../shared/services/supabase_data_service.dart';
 import '../theme/app_colors.dart';
+import '../supabase/supabase_config.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SUPABASE CLIENT
@@ -41,11 +42,15 @@ final dataServiceProvider = Provider<SupabaseDataService>((ref) {
 
 /// Listens to Supabase auth state changes and exposes the current session.
 final authStateProvider = StreamProvider<AuthState>((ref) {
+  if (!SupabaseConfig.isConfigured) {
+    return Stream.value(AuthState(AuthChangeEvent.initialSession, null));
+  }
   return ref.watch(authServiceProvider).authStateChanges;
 });
 
 /// The current Supabase [User], or null if not signed in.
 final currentSupabaseUserProvider = Provider<User?>((ref) {
+  if (!SupabaseConfig.isConfigured) return null;
   final authAsync = ref.watch(authStateProvider);
   return authAsync.when(
     data: (state) => state.session?.user,

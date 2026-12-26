@@ -63,15 +63,14 @@ The Flutter mobile application includes an **Offline Demo & Quick Test Mode**, a
 # From the root directory
 flutter pub get
 
-# Copy .env and fill in your Supabase credentials:
-cp .env .env.local
-# Edit .env.local with your Project URL and Publishable Key from Supabase Dashboard
-
-# Run the app (Demo mode is active by default if no backend is provided!)
+# Run the app with no backend configuration (demo mode)
 flutter run
+
+# Or provide public client configuration for the live backend:
+flutter run --dart-define=SUPABASE_URL=https://your-project-ref.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=your-publishable-key
 ```
 
-Credentials are loaded at runtime from `.env` via `flutter_dotenv` — no need to edit Dart source files.
+For a configured APK, pass the same `--dart-define` arguments to `flutter build apk`. Only use the project URL and public publishable (or legacy anon) key; never include a service-role or secret key. No `.env` asset is needed. The CI debug APK runs in demo mode unless the GitHub repository variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` are set under Settings → Secrets and variables → Actions → Variables.
 
 ### 3. Running the Next.js Web App
 ```bash

@@ -17,9 +17,6 @@ Future<void> main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  // ── Load environment variables from .env ─────────────────────────────────
-  await SupabaseConfig.loadEnv();
-
   // ── Initialise Supabase (skip if credentials are placeholders) ───────────
   if (SupabaseConfig.isConfigured) {
     await Supabase.initialize(

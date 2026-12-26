@@ -235,25 +235,30 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               ),
                             ),
                             const SizedBox(width: AppSpacing.sm),
-                            GestureDetector(
-                              onTap: () => setState(() => _rememberMe = !_rememberMe),
-                              child: Text(
-                                'Remember me',
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: colorScheme.onSurfaceVariant,
+                            Expanded(
+                              child: GestureDetector(
+                                onTap: () => setState(() => _rememberMe = !_rememberMe),
+                                child: Text(
+                                  'Remember me',
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
                                 ),
                               ),
                             ),
-                            const Spacer(),
-                            ShadcnButton(
-                              variant: ButtonVariant.link,
-                              onPressed: _forgotPassword,
-                              padding: EdgeInsets.zero,
-                              child: Text(
-                                'Forgot password?',
-                                style: textTheme.bodyMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: colorScheme.primary,
+                            const SizedBox(width: AppSpacing.sm),
+                            Expanded(
+                              child: ShadcnButton(
+                                variant: ButtonVariant.link,
+                                onPressed: _forgotPassword,
+                                padding: EdgeInsets.zero,
+                                child: Text(
+                                  'Forgot password?',
+                                  textAlign: TextAlign.end,
+                                  style: textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    color: colorScheme.primary,
+                                  ),
                                 ),
                               ),
                             ),
@@ -350,8 +355,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.xxxl),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  runSpacing: AppSpacing.xs,
                   children: [
                     Text(
                       "Don't have an account? ",

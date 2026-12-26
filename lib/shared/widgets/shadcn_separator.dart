@@ -46,16 +46,20 @@ class ShadcnSeparator extends StatelessWidget {
               color: borderColor,
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-            child: Text(
-              text!,
-              style: textStyle ??
-                  Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: ShadcnColors.mutedForegroundOf(context),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
+          Flexible(
+            flex: 6,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              child: Text(
+                text!,
+                textAlign: TextAlign.center,
+                style: textStyle ??
+                    Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: ShadcnColors.mutedForegroundOf(context),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+              ),
             ),
           ),
           Expanded(

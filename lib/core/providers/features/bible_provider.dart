@@ -4,6 +4,8 @@ library;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/models/models.dart';
 import '../../../core/providers/app_providers.dart';
+import '../../../shared/services/mock_data_service.dart';
+import '../../supabase/supabase_config.dart';
 import '../../../shared/services/bible_service.dart';
 import 'gamification_provider.dart';
 
@@ -12,6 +14,7 @@ import 'gamification_provider.dart';
 // ─────────────────────────────────────────────────────────────────────────────
 
 final dailyVerseProvider = Provider<Map<String, String>>((ref) {
+  if (!SupabaseConfig.isConfigured) return MockDataService.getDailyVerse();
   return ref.read(dataServiceProvider).getDailyVerse();
 });
 

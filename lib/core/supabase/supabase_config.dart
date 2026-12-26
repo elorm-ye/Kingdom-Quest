@@ -1,28 +1,16 @@
 /// Supabase configuration.
-/// Values are loaded from `.env` at runtime via flutter_dotenv.
-/// Copy `.env` to `.env.local` (or set environment variables) and fill in
-/// your Supabase project URL and publishable key from the dashboard.
+/// Supply public client configuration at build time with --dart-define.
+/// An unconfigured build can open the local demo without a bundled .env file.
 library;
-
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class SupabaseConfig {
   SupabaseConfig._();
 
-  /// Load environment variables from .env file. Call this before using Supabase.
-  static Future<void> loadEnv() async {
-    await dotenv.load(fileName: '.env');
-  }
-
-  // ── Supabase credentials (from .env) ────────────────────────────────────
-  static String get supabaseUrl =>
-      dotenv.env['SUPABASE_URL'] ?? 'https://your-project-ref.supabase.co';
-
-  static String get supabasePublishableKey =>
-      dotenv.env['SUPABASE_PUBLISHABLE_KEY'] ??
-      dotenv.env['SUPABASE_ANON_KEY'] ??
-      'your-publishable-key-here';
-  // ─────────────────────────────────────────────────────────────────────────
+  static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+  static const supabasePublishableKey = String.fromEnvironment(
+    'SUPABASE_PUBLISHABLE_KEY',
+    defaultValue: String.fromEnvironment('SUPABASE_ANON_KEY'),
+  );
 
   /// Storage bucket for user avatars
   static const String avatarBucket = 'avatars';
@@ -50,4 +38,3 @@ class SupabaseConfig {
       supabasePublishableKey.isNotEmpty &&
       !supabasePublishableKey.contains('your-');
 }
-
