@@ -29,7 +29,7 @@ jobs:
     needs: analyze-and-test
     timeout-minutes: 35
     outputs:
-      owner_signed: ${{ steps.signing.outputs.owner_signed }}
+      owner_signed: ${{ steps.verify.outputs.owner_signed }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -42,7 +42,7 @@ jobs:
           flutter-version: '3.50.4'
       - run: flutter pub get
 
-      - name: Prepare optional private release signing
+      - name: Prepare owner-controlled release signing
         id: signing
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
@@ -50,14 +50,17 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          EXPECTED_CERT: ${{ vars.ANDROID_SIGNING_CERT_SHA256 }}
         shell: bash
         run: |
-          if [[ -z "$KEYSTORE_BASE64" && -z "$ANDROID_KEYSTORE_PASSWORD" && -z "$ANDROID_KEY_ALIAS" && -z "$ANDROID_KEY_PASSWORD" ]]; then
+          set -euo pipefail
+          if [[ -z "$KEYSTORE_BASE64" && -z "$ANDROID_KEYSTORE_PASSWORD" && -z "$ANDROID_KEY_ALIAS" && -z "$ANDROID_KEY_PASSWORD" && -z "$EXPECTED_CERT" ]]; then
+            echo "::warning::Permanent release signer not configured; test APK will not be published."
             echo "owner_signed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          if [[ -z "$KEYSTORE_BASE64" || -z "$ANDROID_KEYSTORE_PASSWORD" || -z "$ANDROID_KEY_ALIAS" || -z "$ANDROID_KEY_PASSWORD" ]]; then
-            echo "::error::All four Android signing secrets must be configured together."
+          if [[ -z "$KEYSTORE_BASE64" || -z "$ANDROID_KEYSTORE_PASSWORD" || -z "$ANDROID_KEY_ALIAS" || -z "$ANDROID_KEY_PASSWORD" || ! "$EXPECTED_CERT" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::All four Android signing secrets and the lowercase certificate fingerprint variable must be configured together."
             exit 1
           fi
           umask 077
@@ -85,9 +88,14 @@ jobs:
           sleep 90
           flutter build apk --release --build-number="$GITHUB_RUN_NUMBER"
 
-      - name: Prepare downloadable APK and checksum
+      - name: Verify APK, checksum, and permanent signer
+        id: verify
+        env:
+          OWNER_SIGNED: ${{ steps.signing.outputs.owner_signed }}
+          EXPECTED_CERT: ${{ vars.ANDROID_SIGNING_CERT_SHA256 }}
         shell: bash
         run: |
+          set -euo pipefail
           mkdir -p dist
           cp build/app/outputs/flutter-apk/app-release.apk dist/kingdom-quest.apk
           version="$(awk '/^version:/ {split($2, v, "+"); print v[1]}' pubspec.yaml)"
@@ -98,6 +106,29 @@ jobs:
           apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
           test -n "$apksigner"
           "$apksigner" verify --verbose kingdom-quest.apk
+          if [[ "$OWNER_SIGNED" != "true" ]]; then
+            echo "owner_signed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          fingerprints="$("$apksigner" verify --print-certs kingdom-quest.apk | sed -n 's/^Signer #[0-9]* certificate SHA-256 digest: //p')"
+          [[ "$EXPECTED_CERT" =~ ^[0-9a-f]{64}$ && "$fingerprints" == "$EXPECTED_CERT" ]]
+          aapt="$(dirname "$apksigner")/aapt"
+          badging="$("$aapt" dump badging kingdom-quest.apk)"
+          actual_code="$(sed -n "s/^package:.*versionCode='\([^']*\)'.*/\1/p" <<< "$badging")"
+          actual_version="$(sed -n "s/^package:.*versionName='\([^']*\)'.*/\1/p" <<< "$badging")"
+          actual_package="$(sed -n "s/^package: name='\([^']*\)'.*/\1/p" <<< "$badging")"
+          [[ "$actual_code" == "$GITHUB_RUN_NUMBER" && "$actual_version" == "$version" && "$actual_package" == "com.kingdomquest.kingdom_quest" ]]
+          python3 - "$version" "$fingerprints" <<'PY'
+          import hashlib, json, os, pathlib, sys
+          apk = pathlib.Path("kingdom-quest.apk")
+          version, cert = sys.argv[1:]
+          digest = hashlib.file_digest(apk.open("rb"), "sha256").hexdigest()
+          pathlib.Path("update.json").write_text(json.dumps({
+              "schema": 1, "version": version, "build": int(os.environ["GITHUB_RUN_NUMBER"]),
+              "size": apk.stat().st_size, "sha256": digest, "certificate": cert
+          }) + "\n")
+          PY
+          echo "owner_signed=true" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -109,10 +140,34 @@ jobs:
         if: always()
         run: rm -f "$RUNNER_TEMP/android-release.jks"
 
-  publish-android:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+  preview-android:
     runs-on: ubuntu-latest
     needs: build-android
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: kingdom-quest-android
+          path: dist
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Verify installed APK and member/admin update screens
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: python3 tool/android_preview_smoke.py
+
+  publish-android:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.build-android.outputs.owner_signed == 'true'
+    runs-on: ubuntu-latest
+    needs: [build-android, preview-android]
     timeout-minutes: 10
     permissions:
       contents: write
@@ -124,39 +179,40 @@ jobs:
         with:
           name: kingdom-quest-android
           path: dist
-
-      - name: Publish the Android APK to GitHub Releases
+      - name: Publish permanently signed, verified Android APK
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          OWNER_SIGNED: ${{ needs.build-android.outputs.owner_signed }}
         shell: bash
         run: |
-          # A new app version publishes automatically. Avoid issuing different
-          # temporary signing keys for routine commits to the same version.
+          set -euo pipefail
           version="$(cat dist/version.txt)"
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          latest="$(gh release list --limit 1 --json tagName --jq '.[0].tagName // ""')"
-          if [[ "$OWNER_SIGNED" != "true" && "$latest" == "android-$version-preview."* && "$GITHUB_EVENT_NAME" != "workflow_dispatch" ]]; then
-            echo "This version already has a preview; use Run workflow to publish again."
-            exit 0
-          fi
           tag="android-$version-preview.$GITHUB_RUN_NUMBER"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            echo "Release already exists; leaving its APK unchanged."
-            exit 0
-          fi
           cd dist
           sha256sum --check kingdom-quest.apk.sha256
-          if [[ "$OWNER_SIGNED" == "true" ]]; then
-            signing="Signed with the repository owner's Android release key."
-          else
-            signing="Test APK signed with a temporary debug key. Upgrading over a differently signed install may require uninstalling it first; preserve your data before uninstalling."
+          test -s update.json
+          latest="$(gh release view --json tagName --jq .tagName)"
+          if [[ "$latest" == "$tag" ]]; then exit 0; fi
+          if [[ "$latest" =~ -preview\.([0-9]+)$ ]]; then
+            (( GITHUB_RUN_NUMBER > BASH_REMATCH[1] ))
           fi
+          if gh release view "$latest" --json assets --jq '.assets[].name' | grep -Fxq update.json; then
+            gh release download "$latest" --pattern update.json --output "$RUNNER_TEMP/previous-update.json"
+            python3 - "$RUNNER_TEMP/previous-update.json" <<'PY'
+          import json, sys
+          previous = json.load(open(sys.argv[1]))
+          current = json.load(open("update.json"))
+          assert current["certificate"] == previous["certificate"], "Signing key changed"
+          assert current["build"] > previous["build"], "Build number did not increase"
+          PY
+          fi
+          gh release view "$tag" >/dev/null 2>&1 && { echo "Release tag already exists; inspect before retrying."; exit 1; }
           printf '%s\n\n%s\n\n%s\n' \
-            "An offline demo preview with sample member and administrator data. Restores the original Material login and registration design. No live Supabase credentials are embedded." \
-            "$signing" \
-            "Download kingdom-quest.apk to your Android phone. The accompanying .sha256 file verifies the download. Source commit: $GITHUB_SHA." > notes.md
-          gh release create "$tag" kingdom-quest.apk kingdom-quest.apk.sha256 \
-            --target "$GITHUB_SHA" --title "Kingdom Quest • Android Preview ($GITHUB_RUN_NUMBER)" \
-            --notes-file notes.md --latest
+            "Kingdom Quest $version. Original Material interface with verified updates from Settings → App updates or Admin → More → App updates. No live Supabase credentials are embedded." \
+            "This APK uses the permanent release certificate. Earlier development-signed installs may be incompatible. Do not uninstall until your local data has been preserved safely." \
+            "Source commit: $GITHUB_SHA. APK integrity and signing information are in update.json." > notes.md
+          gh release create "$tag" kingdom-quest.apk kingdom-quest.apk.sha256 update.json \
+            --target "$GITHUB_SHA" --title "Kingdom Quest • Android ($GITHUB_RUN_NUMBER)" \
+            --notes-file notes.md --draft
+          gh release edit "$tag" --draft=false --latest

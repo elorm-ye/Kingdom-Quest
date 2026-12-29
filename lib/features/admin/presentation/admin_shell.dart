@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import '../../../shared/services/app_update_service.dart';
 
 /// Admin navigation shell — separate from member shell.
 /// Accessible only when user has UserRole.admin.
@@ -12,7 +13,7 @@ class AdminShell extends StatefulWidget {
   State<AdminShell> createState() => _AdminShellState();
 }
 
-class _AdminShellState extends State<AdminShell> {
+class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
   static const _navItems = [
     (
       icon: Icons.dashboard_outlined,
@@ -48,6 +49,47 @@ class _AdminShellState extends State<AdminShell> {
 
   final List<int> _tabHistory = [0];
   DateTime? _lastBackPressTime;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    if (AppUpdateService.supported) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _checkForUpdates());
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && AppUpdateService.supported) {
+      _checkForUpdates();
+    }
+  }
+
+  Future<void> _checkForUpdates() async {
+    try {
+      final check = await AppUpdateService.instance.automaticCheck();
+      final update = check?.available;
+      if (!mounted || update == null || ModalRoute.of(context)?.isCurrent != true) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('Kingdom Quest v${update.version} is available'),
+        action: SnackBarAction(
+          label: 'View',
+          onPressed: () {
+            if (mounted) context.push('/app-updates');
+          },
+        ),
+      ));
+    } catch (_) {
+      // An offline or failed check must never block app startup.
+    }
+  }
 
   int _currentIndex(BuildContext context) {
     final location = GoRouterState.of(context).uri.toString();

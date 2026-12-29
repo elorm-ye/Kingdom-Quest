@@ -8,6 +8,7 @@ import 'package:kingdom_quest/core/providers/features/feature_providers_barrel.d
 import '../../../shared/models/event.dart';
 import '../../../shared/services/mock_data_service.dart';
 import '../../../shared/widgets/app_pop_scope.dart';
+import '../../../shared/services/app_update_service.dart';
 import '../../profile/presentation/widgets/edit_profile_sheet.dart';
 
 /// Settings screen — theme, account, privacy, about.
@@ -424,12 +425,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             child: Card(
               child: Column(
                 children: [
-                  settingTile(
-                    icon: Icons.info_outline_rounded,
-                    title: 'App Version',
-                    subtitle: '1.0.0 (Build 1)',
-                    trailing: const SizedBox.shrink(),
-                  ),
+                  if (AppUpdateService.supported)
+                    settingTile(
+                      icon: Icons.system_update_rounded,
+                      title: 'App updates',
+                      subtitle: 'Check your installed version and available updates',
+                      onTap: () => context.push('/app-updates'),
+                    )
+                  else
+                    settingTile(
+                      icon: Icons.info_outline_rounded,
+                      title: 'App Version',
+                      subtitle: '0.2.0',
+                      trailing: const SizedBox.shrink(),
+                    ),
                   const Divider(height: 1, indent: 56),
                   settingTile(
                     icon: Icons.support_agent_outlined,
