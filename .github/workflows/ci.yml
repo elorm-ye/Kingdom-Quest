@@ -23,6 +23,8 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
+      - name: Test APK signer report parser
+        run: python3 -m unittest discover -s tool -p 'test_verify_apk_signer.py'
 
   build-android:
     runs-on: ubuntu-latest
@@ -105,13 +107,14 @@ jobs:
           sha256sum kingdom-quest.apk > kingdom-quest.apk.sha256
           apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
           test -n "$apksigner"
-          "$apksigner" verify --verbose kingdom-quest.apk
+          "$apksigner" verify --verbose --print-certs kingdom-quest.apk | tee "$RUNNER_TEMP/apksigner-verification.txt"
           if [[ "$OWNER_SIGNED" != "true" ]]; then
+            # Exercise this parser on every PR's actual signed APK, too.
+            python3 ../tool/verify_apk_signer.py "$RUNNER_TEMP/apksigner-verification.txt"
             echo "owner_signed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          fingerprints="$("$apksigner" verify --print-certs kingdom-quest.apk | sed -n 's/^Signer #[0-9]* certificate SHA-256 digest: //p')"
-          [[ "$EXPECTED_CERT" =~ ^[0-9a-f]{64}$ && "$fingerprints" == "$EXPECTED_CERT" ]]
+          fingerprints="$(python3 ../tool/verify_apk_signer.py "$RUNNER_TEMP/apksigner-verification.txt" --expected "$EXPECTED_CERT")"
           aapt="$(dirname "$apksigner")/aapt"
           badging="$("$aapt" dump badging kingdom-quest.apk)"
           actual_code="$(sed -n "s/^package:.*versionCode='\([^']*\)'.*/\1/p" <<< "$badging")"
