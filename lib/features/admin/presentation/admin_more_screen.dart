@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../shared/services/app_update_service.dart';
 
 /// Admin "More" screen — links to advice, inspiration publisher, forum mod.
 class AdminMoreScreen extends StatelessWidget {
@@ -49,6 +50,14 @@ class AdminMoreScreen extends StatelessWidget {
         subtitle: 'Publish sermon summaries for members',
         route: '/admin/sermon-notes',
       ),
+      if (AppUpdateService.supported)
+        (
+          icon: Icons.system_update_rounded,
+          color: colorScheme.primary,
+          title: 'App updates',
+          subtitle: 'Check your installed version and available updates',
+          route: '/app-updates',
+        ),
     ];
 
     return Scaffold(

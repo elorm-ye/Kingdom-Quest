@@ -27,7 +27,9 @@ The project includes a Flutter mobile app, a Next.js web app and administration 
 2. On your Android phone, open the downloaded `kingdom-quest.apk` file and follow Android's installation prompts. If asked, allow installs from your browser or file manager for this installation.
 3. Open **Kingdom Quest**. On the login screen, choose **Demo Member** or **Demo Admin**.
 
-> **Preview builds:** The downloadable APK is an early test build, not a Google Play release. If a new build uses a different signing key, Android may require you to uninstall the old version first. Back up important data before uninstalling. Each release includes a SHA-256 checksum.
+> **Preview builds:** The existing downloadable APK may still be an older development-signed version. Do not uninstall a data-bearing app without safely preserving its local data. Future releases require the owner's permanent signing key, and compatible updates install in place. Each release includes a SHA-256 checksum.
+
+Once the first permanent-signed version is installed, use **Profile → Settings → App updates** (member) or **More → App updates** (admin) to check for, download, verify and install official updates. Public demo APKs do not replace privately configured live-backend builds. See [Android update instructions](docs/ANDROID_UPDATES.md).
 
 If no APK is listed yet, the first build may still be running. Check [GitHub Actions](https://github.com/elorm-ye/Kingdom-Quest/actions/workflows/ci.yml).
 

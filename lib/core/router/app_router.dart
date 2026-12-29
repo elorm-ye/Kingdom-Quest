@@ -21,6 +21,7 @@ import '../../features/events/presentation/events_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/settings/presentation/app_updates_screen.dart';
 import '../../features/bible/presentation/bible_reader_screen.dart';
 import '../../features/bible/presentation/reading_plans_screen.dart';
 import '../../features/notes/presentation/personal_notes_screen.dart';
@@ -152,6 +153,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (c, s) => const NotificationsScreen(),
       ),
       GoRoute(path: '/settings', builder: (c, s) => const SettingsScreen()),
+      GoRoute(path: '/app-updates', builder: (c, s) => const AppUpdatesScreen()),
       GoRoute(path: '/feed', builder: (c, s) => const ChurchFeedScreen()),
       GoRoute(path: '/bible', builder: (c, s) => const BibleReaderScreen()),
       GoRoute(path: '/reading-plans', builder: (c, s) => const ReadingPlansScreen()),
