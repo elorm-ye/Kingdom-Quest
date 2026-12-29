@@ -50,10 +50,12 @@ class _AppUpdatesScreenState extends State<AppUpdatesScreen> {
       final result = await _service.check();
       if (mounted) setState(() => _result = result);
     } catch (_) {
-      if (mounted) setState(() {
+      if (mounted) {
+        setState(() {
         _result = null;
         _error = 'Could not check for updates. Check your internet connection and try again.';
-      });
+        });
+      }
     } finally {
       if (mounted) setState(() => _checking = false);
     }
